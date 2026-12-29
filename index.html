@@ -1,0 +1,861 @@
+# Sail-Away-Aegean<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《逃離愛琴海》超簡單休閒版</title>
+  <style>
+    :root {
+      --aegean-blue: #0077b6;
+      --deep-blue: #023e8a;
+      --sky-blue: #caf0f8;
+      --bright-sky: #90e0ef;
+      --white: #ffffff;
+      --sand: #f4e4c1;
+      --gold: #ffb703;
+      --success: #2a9d8f;
+      --danger: #e76f51;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #48cae4 0%, #90e0ef 45%, #caf0f8 100%);
+      min-height: 100vh;
+      color: var(--deep-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 680px;
+      padding: 16px 20px 8px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      color: var(--white);
+      text-shadow: 0 2px 6px rgba(2, 62, 138, 0.35);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--deep-blue);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* 關卡進度與收集列 */
+    .status-bar {
+      width: 92%;
+      max-width: 640px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin: 8px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 119, 182, 0.12);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .relics {
+      display: flex;
+      gap: 8px;
+      font-size: 1.3rem;
+    }
+
+    .relic-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2f1f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.4;
+      transition: all 0.3s ease;
+    }
+
+    .relic-slot.unlocked {
+      opacity: 1;
+      background: #fff3cd;
+      box-shadow: 0 0 10px var(--gold);
+      transform: scale(1.1);
+    }
+
+    /* 主遊戲卡片 */
+    main {
+      width: 92%;
+      max-width: 640px;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 28px rgba(2, 62, 138, 0.16);
+      border: 4px solid #e0f7fa;
+      margin-bottom: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .level-badge {
+      display: inline-block;
+      background: var(--aegean-blue);
+      color: var(--white);
+      padding: 4px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .level-title {
+      margin: 4px 0 8px;
+      font-size: 1.45rem;
+      color: var(--deep-blue);
+    }
+
+    .level-desc {
+      color: #3a5a78;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用按鈕 */
+    .btn {
+      background: var(--aegean-blue);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--deep-blue);
+      transition: transform 0.1s, background 0.2s;
+      margin: 6px;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--deep-blue);
+    }
+
+    .btn-next {
+      background: var(--success);
+      box-shadow: 0 4px 0 #1d7066;
+      font-size: 1.15rem;
+      padding: 14px 28px;
+      margin-top: 16px;
+    }
+
+    .btn-next:active {
+      box-shadow: 0 1px 0 #1d7066;
+    }
+
+    .feedback {
+      min-height: 28px;
+      margin-top: 12px;
+      font-weight: bold;
+      color: var(--aegean-blue);
+      font-size: 1.05rem;
+    }
+
+    /* 第一關：白屋與風車 */
+    .cliff-scene {
+      background: linear-gradient(180deg, #ffd166 0%, #90e0ef 60%, #e0c3a0 100%);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .temp-box {
+      width: 100%;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #c1121f;
+      background: rgba(255,255,255,0.85);
+      padding: 6px 14px;
+      border-radius: 12px;
+      transition: color 0.4s;
+    }
+
+    .temp-box.cool {
+      color: var(--aegean-blue);
+    }
+
+    .house-wall {
+      width: 150px;
+      height: 130px;
+      background: #4a4e69;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      border: 4px solid #22223b;
+      transition: all 0.5s ease;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+
+    .house-wall::before {
+      content: "";
+      position: absolute;
+      top: -28px;
+      width: 90px;
+      height: 45px;
+      background: #0077b6;
+      border-radius: 50% 50% 0 0;
+      border: 3px solid #023e8a;
+    }
+
+    .house-wall.painted {
+      background: #ffffff;
+      color: var(--deep-blue);
+      border-color: var(--aegean-blue);
+    }
+
+    .windmill-wrap {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .windmill-blades {
+      font-size: 4.5rem;
+      line-height: 1;
+      transition: transform 0.3s;
+    }
+
+    .windmill-blades.spinning {
+      animation: spin 1.2s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 第二關：烤肉捲 */
+    .plate {
+      background: #f8f9fa;
+      border: 4px dashed var(--bright-sky);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 76px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .recipe-hint {
+      background: #fff3cd;
+      color: #664d03;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .ing-btn {
+      background: #e0f7fa;
+      color: var(--deep-blue);
+      border: 3px solid var(--bright-sky);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ing-btn:hover {
+      background: #b2ebf2;
+    }
+
+    .ing-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 第三關：記憶翻牌 */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .card {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, var(--aegean-blue), var(--deep-blue));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(2, 62, 138, 0.2);
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .card.flipped, .card.matched {
+      background: #ffffff;
+      border: 3px solid var(--gold);
+      transform: scale(1.03);
+    }
+
+    .card.matched {
+      background: #fff8e1;
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.6);
+    }
+
+    /* 第四關：帆船接寶石 */
+    .sea-game {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: linear-gradient(180deg, #48cae4 0%, #0096c7 55%, #0077b6 100%);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid var(--deep-blue);
+      touch-action: none;
+    }
+
+    .sea-score {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(255,255,255,0.9);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-weight: bold;
+      color: var(--deep-blue);
+      z-index: 5;
+    }
+
+    .boat {
+      position: absolute;
+      bottom: 12px;
+      font-size: 3rem;
+      transform: translateX(-50%);
+      transition: left 0.08s linear;
+      z-index: 4;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.25));
+    }
+
+    .falling-item {
+      position: absolute;
+      font-size: 2rem;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .boat-controls {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 14px;
+    }
+
+    .ctrl-btn {
+      width: 80px;
+      height: 54px;
+      font-size: 1.6rem;
+      border-radius: 16px;
+      border: none;
+      background: var(--aegean-blue);
+      color: white;
+      box-shadow: 0 4px 0 var(--deep-blue);
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--deep-blue);
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* 慶祝彩帶 */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      font-size: 1.5rem;
+      pointer-events: none;
+      animation: fall linear forwards;
+      z-index: 999;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); }
+    }
+
+    .win-box {
+      padding: 16px 8px;
+    }
+    .win-emoji {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🇬🇷《逃離愛琴海》</h1>
+    <div class="subtitle">超簡單休閒版・新手小白 0 失敗</div>
+  </header>
+
+  <div class="status-bar">
+    <div id="stage-label">準備出發</div>
+    <div class="relics" title="收集的諸神神器">
+      <div class="relic-slot" id="relic-1">🦉</div>
+      <div class="relic-slot" id="relic-2">🪽</div>
+      <div class="relic-slot" id="relic-3">🔱</div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 開始畫面 -->
+    <section class="screen active" id="screen-start">
+      <div style="font-size: 4rem; margin: 10px 0;">🏛️⛵</div>
+      <h2 class="level-title">歡迎來到愛琴海小島！</h2>
+      <p class="level-desc">
+        你必須通過 4 個超輕鬆的希臘特色小關卡，收集齊全 <strong>🦉 雅典娜貓頭鷹、🪽 赫密士飛鞋、🔱 波賽頓三叉戟</strong>，就可以搭上帆船順利回家囉！
+      </p>
+      <button class="btn btn-next" onclick="startGame()">開始冒險！</button>
+    </section>
+
+    <!-- 第一關：白屋懸崖 -->
+    <section class="screen" id="screen-1">
+      <span class="level-badge">第一關 / 4</span>
+      <h2 class="level-title">炙熱的白屋懸崖</h2>
+      <p class="level-desc">太陽好大！請先<strong>點擊深色牆壁</strong>刷上白漆降溫，再<strong>點擊風車</strong>吹涼風！</p>
+      <div class="cliff-scene">
+        <div class="temp-box" id="temp-display">🌡️ 室內溫度：45°C（好熱！）</div>
+        <div class="house-wall" id="wall" onclick="paintWall()">點我刷白漆 🖌️</div>
+        <div class="windmill-wrap" onclick="spinWindmill()">
+          <div class="windmill-blades" id="windmill">💨</div>
+          <div style="font-weight:bold; margin-top:6px;">點我吹風</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb-1"></div>
+      <button class="btn btn-next" id="next-1" style="display:none;" onclick="goToLevel(2)">獲得 🦉！前往第二關 ➜</button>
+    </section>
+
+    <!-- 第二關：塔維納烤肉捲 -->
+    <section class="screen" id="screen-2">
+      <span class="level-badge">第二關 / 4</span>
+      <h2 class="level-title">塔維納小酒館</h2>
+      <p class="level-desc">希臘老爹睡著了！依序做出一份完美的烤肉捲（Gyros）來叫醒他吧。</p>
+      <div class="recipe-hint">順序提示：🫓 皮塔餅 → 🍖 烤肉 → 🍅 番茄 → 🥣 優格醬</div>
+      <div class="plate" id="plate">餐盤是空的...</div>
+      <div class="ingredients-grid">
+        <button class="ing-btn" onclick="addIngredient('🫓', 0)">🫓 皮塔餅</button>
+        <button class="ing-btn" onclick="addIngredient('🍅', 2)">🍅 番茄</button>
+        <button class="ing-btn" onclick="addIngredient('🥣', 3)">🥣 優格醬</button>
+        <button class="ing-btn" onclick="addIngredient('🍖', 1)">🍖 烤肉</button>
+      </div>
+      <div class="feedback" id="fb-2"></div>
+      <button class="btn btn-next" id="next-2" style="display:none;" onclick="goToLevel(3)">獲得 🪽！前往第三關 ➜</button>
+    </section>
+
+    <!-- 第三關：記憶翻牌 -->
+    <section class="screen" id="screen-3">
+      <span class="level-badge">第三關 / 4</span>
+      <h2 class="level-title">米諾陶洛斯石柱迷宮</h2>
+      <p class="level-desc">找出 3 對相同的希臘神話圖案，就能解開迷宮大門！</p>
+      <div class="memory-grid" id="memory-grid"></div>
+      <div class="feedback" id="fb-3"></div>
+      <button class="btn btn-next" id="next-3" style="display:none;" onclick="goToLevel(4)">獲得 🔱！前往最終關 ➜</button>
+    </section>
+
+    <!-- 第四關：帆船接寶石 -->
+    <section class="screen" id="screen-4">
+      <span class="level-badge">第四關 / 4</span>
+      <h2 class="level-title">愛琴海港口與季風帆船</h2>
+      <p class="level-desc">左右移動帆船，接到 <strong>3 個神器徽章（💎 / ⭐）</strong> 就能順利逃出！碰到海浪只會輕鬆晃一下喔。</p>
+      <div class="sea-game" id="sea-game">
+        <div class="sea-score">已收集：<span id="gem-count">0</span> / 3</div>
+        <div class="boat" id="boat" style="left: 50%;">⛵</div>
+      </div>
+      <div class="boat-controls">
+        <button class="ctrl-btn" onmousedown="moveBoat(-1)" ontouchstart="moveBoat(-1)" onclick="moveBoat(-1)">⬅️</button>
+        <button class="ctrl-btn" onmousedown="moveBoat(1)" ontouchstart="moveBoat(1)" onclick="moveBoat(1)">➡️</button>
+      </div>
+      <div class="feedback" id="fb-4">也可以用鍵盤左右方向鍵或手指滑動螢幕！</div>
+    </section>
+
+    <!-- 過關畫面 -->
+    <section class="screen" id="screen-win">
+      <div class="win-box">
+        <div class="win-emoji">🎉⛵🇬🇷</div>
+        <h2 class="level-title">恭喜成功逃離愛琴海！</h2>
+        <p class="level-desc">你收集齊全了所有希臘諸神神器，迎著地中海的陽光順利啟航啦！</p>
+        <div style="font-size: 2.5rem; margin: 14px 0;">🦉 🪽 🔱</div>
+        <button class="btn btn-next" onclick="location.reload()">再玩一次！</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 簡易合成音效（免外部音檔）
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 520, duration = 0.12, type = "sine") {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSuccess() {
+      playBeep(523.25, 0.12);
+      setTimeout(() => playBeep(659.25, 0.12), 110);
+      setTimeout(() => playBeep(783.99, 0.25), 220);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function unlockRelic(num) {
+      document.getElementById(`relic-${num}`).classList.add("unlocked");
+    }
+
+    function startGame() {
+      playBeep(600, 0.15);
+      goToLevel(1);
+    }
+
+    function goToLevel(level) {
+      stopSeaGame();
+      document.getElementById("stage-label").textContent = `目前關卡：第 ${level} 關`;
+      showScreen(`screen-${level}`);
+      if (level === 3) initMemoryGame();
+      if (level === 4) startSeaGame();
+    }
+
+    // === 第一關邏輯 ===
+    let wallPainted = false;
+    let windOn = false;
+
+    function paintWall() {
+      if (wallPainted) return;
+      wallPainted = true;
+      playBeep(440, 0.15);
+      const wall = document.getElementById("wall");
+      wall.classList.add("painted");
+      wall.textContent = "已刷白！涼快多了 ✨";
+      const temp = document.getElementById("temp-display");
+      temp.classList.add("cool");
+      temp.textContent = "🌡️ 室內溫度：25°C（超舒服！）";
+      checkLevel1();
+    }
+
+    function spinWindmill() {
+      if (!wallPainted) {
+        document.getElementById("fb-1").textContent = "先幫牆壁刷上白漆降溫吧！";
+        playBeep(260, 0.12);
+        return;
+      }
+      if (windOn) return;
+      windOn = true;
+      document.getElementById("windmill").classList.add("spinning");
+      checkLevel1();
+    }
+
+    function checkLevel1() {
+      if (wallPainted && windOn) {
+        playSuccess();
+        unlockRelic(1);
+        document.getElementById("fb-1").textContent = "太棒了！微風吹開了暗格，找到【雅典娜的貓頭鷹】！";
+        document.getElementById("next-1").style.display = "inline-block";
+      } else {
+        document.getElementById("fb-1").textContent = "很好！接下來點右邊的風車吹風～";
+      }
+    }
+
+    // === 第二關邏輯 ===
+    let gyrosStep = 0;
+    const gyrosItems = [];
+
+    function addIngredient(emoji, expectedIndex) {
+      if (gyrosStep >= 4) return;
+      const fb = document.getElementById("fb-2");
+      if (expectedIndex === gyrosStep) {
+        playBeep(480 + gyrosStep * 70, 0.12);
+        gyrosItems.push(emoji);
+        gyrosStep++;
+        document.getElementById("plate").innerHTML = gyrosItems.join(" ");
+        fb.textContent = "放對了！繼續下一步～";
+
+        if (gyrosStep === 4) {
+          playSuccess();
+          unlockRelic(2);
+          fb.textContent = "香噴噴的烤肉捲完成了！老爹開心送你【赫密士的飛鞋】！";
+          document.getElementById("next-2").style.display = "inline-block";
+        }
+      } else {
+        playBeep(240, 0.15);
+        fb.textContent = "順序不太對喔，照著黃色提示再點一次就好～";
+      }
+    }
+
+    // === 第三關邏輯（記憶翻牌） ===
+    const symbols = ["🦉", "🦉", "⚡", "⚡", "🔱", "🔱"];
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+
+    function initMemoryGame() {
+      const grid = document.getElementById("memory-grid");
+      grid.innerHTML = "";
+      matchedPairs = 0;
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+      document.getElementById("fb-3").textContent = "點開兩張一樣的圖案就能配對！";
+      document.getElementById("next-3").style.display = "none";
+
+      const shuffled = [...symbols].sort(() => Math.random() - 0.5);
+      shuffled.forEach(sym => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.symbol = sym;
+        card.textContent = "🏛️";
+        card.onclick = () => flipCard(card);
+        grid.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card === firstCard || card.classList.contains("matched")) return;
+      playBeep(500, 0.08);
+      card.classList.add("flipped");
+      card.textContent = card.dataset.symbol;
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      lockBoard = true;
+
+      if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+        playBeep(700, 0.15);
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        matchedPairs++;
+        resetBoard();
+
+        if (matchedPairs === 3) {
+          playSuccess();
+          unlockRelic(3);
+          document.getElementById("fb-3").textContent = "全部配對成功！獲得【波賽頓的三叉戟】！";
+          document.getElementById("next-3").style.display = "inline-block";
+        }
+      } else {
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          firstCard.textContent = "🏛️";
+          secondCard.textContent = "🏛️";
+          resetBoard();
+        }, 650);
+      }
+    }
+
+    function resetBoard() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+    }
+
+    // === 第四關邏輯（帆船接寶石） ===
+    let boatX = 50; // 百分比
+    let gemCount = 0;
+    let gameInterval = null;
+    let spawnInterval = null;
+    let fallingItems = [];
+
+    function startSeaGame() {
+      boatX = 50;
+      gemCount = 0;
+      document.getElementById("gem-count").textContent = "0";
+      document.getElementById("boat").style.left = boatX + "%";
+      clearFallingItems();
+
+      spawnInterval = setInterval(spawnItem, 1100);
+      gameInterval = setInterval(updateSeaGame, 35);
+    }
+
+    function stopSeaGame() {
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+      clearFallingItems();
+    }
+
+    function clearFallingItems() {
+      fallingItems.forEach(item => item.el.remove());
+      fallingItems = [];
+    }
+
+    function moveBoat(dir) {
+      boatX = Math.max(12, Math.min(88, boatX + dir * 14));
+      document.getElementById("boat").style.left = boatX + "%";
+    }
+
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("screen-4").classList.contains("active")) return;
+      if (e.key === "ArrowLeft") moveBoat(-1);
+      if (e.key === "ArrowRight") moveBoat(1);
+    });
+
+    // 手機滑動控制
+    const seaArea = document.getElementById("sea-game");
+    seaArea.addEventListener("touchmove", e => {
+      const rect = seaArea.getBoundingClientRect();
+      const touchX = e.touches[0].clientX - rect.left;
+      boatX = Math.max(10, Math.min(90, (touchX / rect.width) * 100));
+      document.getElementById("boat").style.left = boatX + "%";
+    }, { passive: true });
+
+    function spawnItem() {
+      const isGem = Math.random() < 0.72;
+      const el = document.createElement("div");
+      el.className = "falling-item";
+      el.textContent = isGem ? (Math.random() < 0.5 ? "💎" : "⭐") : "🌊";
+      const x = Math.random() * 76 + 12;
+      el.style.left = x + "%";
+      el.style.top = "-30px";
+      seaArea.appendChild(el);
+      fallingItems.push({ el, x, y: -30, isGem, speed: isGem ? 3.2 : 3.6 });
+    }
+
+    function updateSeaGame() {
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.y += item.speed;
+        item.el.style.top = item.y + "px";
+
+        // 碰撞判定（簡單寬鬆）
+        if (item.y > 215 && item.y < 265 && Math.abs(item.x - boatX) < 13) {
+          if (item.isGem) {
+            playBeep(660, 0.14);
+            gemCount++;
+            document.getElementById("gem-count").textContent = gemCount;
+            document.getElementById("fb-4").textContent = `接到了！已收集 ${gemCount} / 3 個神器徽章！`;
+            if (gemCount >= 3) {
+              stopSeaGame();
+              winGame();
+              return;
+            }
+          } else {
+            playBeep(220, 0.18, "sawtooth");
+            document.getElementById("fb-4").textContent = "哎呀碰到海浪了～晃一下沒關係，繼續接寶石！";
+            seaArea.classList.remove("shake");
+            void seaArea.offsetWidth;
+            seaArea.classList.add("shake");
+          }
+          item.el.remove();
+          fallingItems.splice(i, 1);
+          continue;
+        }
+
+        if (item.y > 310) {
+          item.el.remove();
+          fallingItems.splice(i, 1);
+        }
+      }
+    }
+
+    // === 破關慶祝 ===
+    function winGame() {
+      playSuccess();
+      document.getElementById("stage-label").textContent = "🎉 逃脫成功！";
+      showScreen("screen-win");
+      const emojis = ["🎉", "✨", "🇬🇷", "💙", "⭐", "💎"];
+      for (let i = 0; i < 36; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.animationDuration = (Math.random() * 2 + 2) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }
+    }
+  </script>
+</body>
+</html>
